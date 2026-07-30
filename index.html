@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR-1000-A // VISOR TÁCTICO ROBOCOP - VentaniYA</title>
+    <style>
+        :root {
+            --robo-green: #00ff66;
+            --robo-green-dim: rgba(0, 255, 102, 0.3);
+            --robo-bg: #020804;
+            --robo-panel: rgba(2, 12, 5, 0.9);
+            --text-bright: #adff2f;
+            --alert-red: #ff3333;
+        }
+
+        body {
+            background-color: var(--robo-bg);
+            color: var(--text-bright);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--robo-green);
+            text-shadow: 0 0 12px var(--robo-green-dim);
+            letter-spacing: 3px;
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #33cc66;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .panel {
+            background: var(--robo-panel);
+            border: 1px solid var(--robo-green);
+            box-shadow: 0 0 20px var(--robo-green-dim);
+            border-radius: 6px;
+            padding: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .controls {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .custom-file-upload {
+            border: 1px solid var(--robo-green);
+            display: inline-block;
+            padding: 12px 25px;
+            cursor: pointer;
+            background: rgba(0, 255, 102, 0.1);
+            color: var(--robo-green);
+            font-weight: bold;
+            border-radius: 4px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .custom-file-upload:hover {
+            background: var(--robo-green);
+            color: var(--robo-bg);
+            box-shadow: 0 0 15px var(--robo-green);
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            border: 1px dashed var(--robo-green);
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .download-btn {
+            background: var(--robo-green);
+            color: var(--robo-bg);
+            border: none;
+            padding: 12px 25px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px var(--robo-green-dim);
+            display: none;
+        }
+
+        .download-btn:hover {
+            background: #33ff88;
+            box-shadow: 0 0 20px var(--robo-green);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>AR-1000-A // VISOR TÁCTICO CYBERNETIC</h1>
+    <div class="subtitle">VentaniYA - Protocolo de Análisis Estilo Visor Robocop</div>
+
+    <div class="main-container">
+        <div class="panel">
+            <div class="controls">
+                <label for="fileInput" class="custom-file-upload">
+                    🤖 Cargar Archivo para Lectura HUD
+                </label>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="canvas"></canvas>
+            </div>
+
+            <button id="btnDescarga" class="download-btn">⬇ Descargar Documento con HUD Cibernético</button>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const btnDescarga = document.getElementById('btnDescarga');
+
+        let imagenCargada = new Image();
+
+        fileInput.addEventListener('change', function(e) {
+            const archivo = e.target.files[0];
+            if (!archivo) return;
+
+            const tamanoBytes = archivo.size;
+            const tamanoKB = (tamanoBytes / 1024).toFixed(2);
+            const nombreArchivo = archivo.name;
+
+            const lector = new FileReader();
+            lector.onload = function(event) {
+                imagenCargada.onload = function() {
+                    const imgW = imagenCargada.width;
+                    const imgH = imagenCargada.height;
+
+                    // Espacio extra a los costados y abajo para los paneles laterales y el visor estilo Robocop
+                    const panelLateralW = 220; 
+                    const alturaExtra = 180;
+
+                    canvas.width = imgW + (panelLateralW * 2);
+                    canvas.height = imgH + alturaExtra;
+
+                    // 1. Fondo general de la interfaz cibernética
+                    ctx.fillStyle = "#020804";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // 2. Dibujar imagen del usuario centrada
+                    const imgX = panelLateralW;
+                    const imgY = 20;
+                    ctx.drawImage(imagenCargada, imgX, imgY);
+
+                    // Marco perimetral tipo visor sobre la imagen
+                    ctx.strokeStyle = "#00ff66";
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(imgX, imgY, imgW, imgH);
+
+                    // 3. Aplicar HUD Lateral Izquierdo (Prime Directives & System Check)
+                    dibujarHUDIzquierdo(imgY, imgH);
+
+                    // 4. Aplicar HUD Lateral Derecho (Grilla Táctica y Memoria)
+                    dibujarHUDDerecho(imgX + imgW, imgY, imgH);
+
+                    // 5. Aplicar Panel Inferior de Fechador y Datos Robóticos
+                    dibujarPanelInferior(imgY + imgH + 10, canvas.width, nombreArchivo, tamanoBytes, tamanoKB, imgW, imgH);
+
+                    btnDescarga.style.display = 'block';
+                }
+                imagenCargada.src = event.target.result;
+            }
+            lector.readAsDataURL(archivo);
+        });
+
+        function dibujarHUDIzquierdo(yPos, hImg) {
+            ctx.fillStyle = "rgba(2, 12, 5, 0.95)";
+            ctx.fillRect(15, yPos, 195, hImg);
+            ctx.strokeStyle = "#00ff66";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(15, yPos, 195, hImg);
+
+            ctx.fillStyle = "#00ff66";
+            ctx.font = "bold 11px 'Courier New'";
+            ctx.fillText("PRIME DIRECTIVES", 25, yPos + 25);
+
+            ctx.fillStyle = "#adff2f";
+            ctx.font = "10px 'Courier New'";
+            ctx.fillText("1: SERVE PUBLIC TRUST", 25, yPos + 50);
+            ctx.fillText("2: PROTECT INNOCENT", 25, yPos + 70);
+            ctx.fillText("3: UPHOLD THE LAW", 25, yPos + 90);
+
+            ctx.fillStyle = "#00ff66";
+            ctx.font = "bold 10px 'Courier New'";
+            ctx.fillText("--- SYSTEM BOOT ---", 25, yPos + 130);
+
+            const comandos = [
+                "COMMAND.COM", "LOAD BIOS", "BIOS SYSTEM CHECK", 
+                "RAM CHECK", "CONFIG.SYS", "BIO.COM INTERFACE", 
+                "TO ROM I/O", "CONTROLLER", "COMSPEC.EXE", "MEMORY.DAT"
+            ];
+
+            let cy = yPos + 155;
+            comandos.forEach(cmd => {
+                ctx.fillText(`> ${cmd}`, 25, cy);
+                cy += 18;
+            });
+        }
+
+        function dibujarHUDDerecho(xPos, yPos, hImg) {
+            ctx.fillStyle = "rgba(2, 12, 5, 0.95)";
+            ctx.fillRect(xPos + 10, yPos, 195, hImg);
+            ctx.strokeStyle = "#00ff66";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(xPos + 10, yPos, 195, hImg);
+
+            ctx.fillStyle = "#00ff66";
+            ctx.font = "bold 11px 'Courier New'";
+            ctx.fillText("ROBO UTILS & HUD", xPos + 20, yPos + 25);
+
+            ctx.fillStyle = "#adff2f";
+            ctx.font = "10px 'Courier New'";
+            ctx.fillText("SYSTEM BUFFER: OK", xPos + 20, yPos + 55);
+            ctx.fillText("PARAMETERS: ACTIVE", xPos + 20, yPos + 75);
+            ctx.fillText("PARITY SET: VALID", xPos + 20, yPos + 95);
+            ctx.fillText("MEMORY ALLOCATED", xPos + 20, yPos + 115);
+
+            // Dibujar grilla táctica estilo Robocop
+            const gridX = xPos + 25;
+            const gridY = yPos + 150;
+            const gridW = 165;
+            const gridH = 110;
+
+            ctx.strokeStyle = "rgba(0, 255, 102, 0.5)";
+            ctx.strokeRect(gridX, gridY, gridW, gridH);
+
+            // Líneas internas de la grilla
+            for(let gx = gridX + 15; gx < gridX + gridW; gx += 15) {
+                ctx.beginPath();
+                ctx.moveTo(gx, gridY);
+                ctx.lineTo(gx, gridY + gridH);
+                ctx.stroke();
+            }
+            for(let gy = gridY + 15; gy < gridY + gridH; gy += 15) {
+                ctx.beginPath();
+                ctx.moveTo(gridX, gy);
+                ctx.lineTo(gridX + gridW, gy);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = "#00ff66";
+            ctx.font = "bold 10px 'Courier New'";
+            ctx.fillText("STATUS: OPTICAL LOCK", xPos + 20, yPos + gridH + 180);
+        }
+
+        function dibujarPanelInferior(yPos, totalWidth, nombre, bytes, kb, wOrig, hOrig) {
+            const now = new Date();
+            const fechaMil = now.toISOString().replace(/T/, ' // ').replace(/\..+/, '') + "." + String(now.getMilliseconds()).padStart(3, '0');
+            const hashSimulado = "0x" + Math.random().toString(16).substring(2, 10) + Math.random().toString(16).substring(2, 10);
+
+            ctx.fillStyle = "rgba(2, 12, 5, 0.95)";
+            ctx.fillRect(15, yPos, totalWidth - 30, 140);
+            ctx.strokeStyle = "#00ff66";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(15, yPos, totalWidth - 30, 140);
+
+            ctx.fillStyle = "#ff3333";
+            ctx.font = "bold 12px 'Courier New'";
+            ctx.fillText(">> REGISTRO DE FECHADOR CIBERNÉTICO // AR-1000-A", 30, yPos + 22);
+
+            ctx.fillStyle = "#adff2f";
+            ctx.font = "11px 'Courier New'";
+            ctx.fillText(`• Archivo Analizado: ${nombre}`, 30, yPos + 48);
+            ctx.fillText(`• Resolución Original: ${wOrig}x${hOrig} px`, 30, yPos + 68);
+            ctx.fillText(`• Flujo de Bytes: ${bytes} BYTES (${kb} KB)`, 30, yPos + 88);
+
+            ctx.fillText(`• Sello Temporal (Milisegundos): ${fechaMil}`, 420, yPos + 48);
+            ctx.fillText(`• Unidad Operativa: OMNICORP // AR-1000-A`, 420, yPos + 68);
+            
+            ctx.fillStyle = "#00ff66";
+            ctx.font = "bold 11px 'Courier New'";
+            ctx.fillText(`HASH CRIPTOGRÁFICO INALTERABLE: ${hashSimulado}`, 30, yPos + 118);
+        }
+
+        // Descarga del documento final cibernético
+        btnDescarga.addEventListener('click', function() {
+            const enlace = document.createElement('a');
+            enlace.download = 'AR-1000-A_Visor_Robocop_Reporte.png';
+            enlace.href = canvas.toDataURL('image/png');
+            enlace.click();
+        });
+    </script>
+</body>
+</html>
